@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 498" width="1080" height="498" role="img"><title>Illustrative BTC option chain and mark volatility smile</title><rect width="1080" height="498" rx="14" fill="#090e16"/>
+<text x="28" y="38" font-family="monospace" font-size="24" fill="#edf3ff" text-anchor="start">BTC option chain</text>
+<text x="1050" y="37" font-family="monospace" font-size="15" fill="#ffc369" text-anchor="end">SYNTHETIC DATA   /   30 DAYS   /   INDEX = FORWARD = $50,000</text>
+<rect x="24" y="58" width="1032" height="42" fill="#142134"/><rect x="24" y="164" width="1032" height="32" fill="#302819"/>
+<text x="138" y="85" font-family="monospace" font-size="17" fill="#5ce0c2" text-anchor="middle">Call IV %</text>
+<text x="333" y="85" font-family="monospace" font-size="17" fill="#5ce0c2" text-anchor="middle">Call mark BTC</text>
+<text x="540" y="85" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">Strike USD</text>
+<text x="747" y="85" font-family="monospace" font-size="17" fill="#ffa1b3" text-anchor="middle">Put mark BTC</text>
+<text x="942" y="85" font-family="monospace" font-size="17" fill="#ffa1b3" text-anchor="middle">Put IV %</text>
+<text x="138" y="122" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">67</text>
+<text x="333" y="122" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.13331</text>
+<text x="540" y="122" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">45,000</text>
+<text x="747" y="122" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.03331</text>
+<text x="942" y="122" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">67</text>
+<text x="138" y="154" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">62</text>
+<text x="333" y="154" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.09689</text>
+<text x="540" y="154" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">47,500</text>
+<text x="747" y="154" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.04689</text>
+<text x="942" y="154" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">62</text>
+<text x="138" y="186" font-family="monospace" font-size="17" fill="#ffc369" text-anchor="middle">59</text>
+<text x="333" y="186" font-family="monospace" font-size="17" fill="#ffc369" text-anchor="middle">0.06740</text>
+<text x="540" y="186" font-family="monospace" font-size="17" fill="#ffc369" text-anchor="middle">50,000</text>
+<text x="747" y="186" font-family="monospace" font-size="17" fill="#ffc369" text-anchor="middle">0.06740</text>
+<text x="942" y="186" font-family="monospace" font-size="17" fill="#ffc369" text-anchor="middle">59</text>
+<text x="138" y="218" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">60</text>
+<text x="333" y="218" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.04805</text>
+<text x="540" y="218" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">52,500</text>
+<text x="747" y="218" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.09805</text>
+<text x="942" y="218" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">60</text>
+<text x="138" y="250" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">63</text>
+<text x="333" y="250" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.03580</text>
+<text x="540" y="250" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">55,000</text>
+<text x="747" y="250" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">0.13580</text>
+<text x="942" y="250" font-family="monospace" font-size="17" fill="#edf3ff" text-anchor="middle">63</text>
+<path d="M24 270 L1056 270" stroke="#26354a"/>
+<text x="28" y="302" font-family="monospace" font-size="18" fill="#edf3ff" text-anchor="start">Mark IV · calls and puts overlap</text>
+<text x="63" y="425" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">60%</text>
+<path d="M92 420 L568 420" stroke="#26354a"/>
+<text x="63" y="381" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">64%</text>
+<path d="M92 376 L568 376" stroke="#26354a"/>
+<text x="63" y="337" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">68%</text>
+<path d="M92 332 L568 332" stroke="#26354a"/>
+<path d="M330 326 V446" stroke="#ffc369" stroke-dasharray="5 5"/><polyline fill="none" stroke="#5ce0c2" stroke-width="3" points="108,343 219,398 330,431 441,420 552,387"/>
+<circle cx="108" cy="343" r="5" fill="#5ce0c2"/><path d="M108 335l8 8 -8 8 -8 -8Z" fill="none" stroke="#ffa1b3" stroke-width="2"/>
+<text x="108" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">45,000</text>
+<circle cx="219" cy="398" r="5" fill="#5ce0c2"/><path d="M219 390l8 8 -8 8 -8 -8Z" fill="none" stroke="#ffa1b3" stroke-width="2"/>
+<text x="219" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">47,500</text>
+<circle cx="330" cy="431" r="5" fill="#5ce0c2"/><path d="M330 423l8 8 -8 8 -8 -8Z" fill="none" stroke="#ffa1b3" stroke-width="2"/>
+<text x="330" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">50,000</text>
+<circle cx="441" cy="420" r="5" fill="#5ce0c2"/><path d="M441 412l8 8 -8 8 -8 -8Z" fill="none" stroke="#ffa1b3" stroke-width="2"/>
+<text x="441" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">52,500</text>
+<circle cx="552" cy="387" r="5" fill="#5ce0c2"/><path d="M552 379l8 8 -8 8 -8 -8Z" fill="none" stroke="#ffa1b3" stroke-width="2"/>
+<text x="552" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="middle">55,000</text>
+<text x="610" y="302" font-family="monospace" font-size="18" fill="#edf3ff" text-anchor="start">Model quotes · $50,000 strike · 60% vol</text>
+<text x="810" y="338" font-family="monospace" font-size="15" fill="#adbed3" text-anchor="middle">Call BTC</text>
+<text x="966" y="338" font-family="monospace" font-size="15" fill="#adbed3" text-anchor="middle">Put BTC</text>
+<text x="610" y="366" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="start">Black 76</text>
+<text x="810" y="366" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068539</text>
+<text x="966" y="366" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068539</text>
+<text x="610" y="398" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="start">Bachelier</text>
+<text x="810" y="398" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068624</text>
+<text x="966" y="398" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068624</text>
+<text x="610" y="430" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="start">Black-Scholes</text>
+<text x="810" y="430" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068539</text>
+<text x="966" y="430" font-family="monospace" font-size="16" fill="#edf3ff" text-anchor="middle">0.068539</text>
+<text x="610" y="470" font-family="monospace" font-size="14" fill="#adbed3" text-anchor="start">Scenario volatility differs from the 59% ATM mark.</text>
+</svg>

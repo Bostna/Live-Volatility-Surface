@@ -3,14 +3,12 @@
 import csv
 import io
 import json
-import math
 import threading
 import time
 from contextlib import closing
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
-from statistics import NormalDist
 
 import plotly.graph_objects as go
 import requests
@@ -176,30 +174,13 @@ def record(expiry, contracts, quotes):
 
 
 # %% Models
-normal = NormalDist()
+from analytics.implied_volatility import calculate_chain_iv
+from models.bachelier import bachelier
+from models.black76 import black76
+from models.black_scholes import blackscholes
+from models.heston import HestonParams, heston
 
-def blackscholes(s, k, years, vol):
-    width = vol * math.sqrt(years)
-    d1 = math.log(s / k) / width + width / 2
-    d2 = d1 - width
-    return (normal.cdf(d1) - k / s * normal.cdf(d2), k / s * normal.cdf(-d2) - normal.cdf(-d1))
-
-def black76(f, k, years, vol):
-    width = vol * math.sqrt(years)
-    d1 = math.log(f / k) / width + width / 2
-    d2 = d1 - width
-    return (normal.cdf(d1) - k / f * normal.cdf(d2), k / f * normal.cdf(-d2) - normal.cdf(-d1))
-
-
-def bachelier(f, k, years, vol):
-    width = f * vol * math.sqrt(years)
-    d = (f - k) / width
-    common = width * normal.pdf(d)
-    return (((f - k) * normal.cdf(d) + common) / f, ((k - f) * normal.cdf(-d) + common) / f)
-
-
-# Add a model here. Each callable returns (call BTC, put BTC) for one BTC of notional.
-MODELS = {"Black 76": black76, "Bachelier": bachelier, "Black-Scholes": blackscholes}
+HESTON_PARAMS = HestonParams()
 
 
 # %% Theme
@@ -338,7 +319,54 @@ def chain_table(strikes, book, atm, greeks):
 
 
 # %% Smile
-def smile(strikes, book, atm, expiry):
+IV_PLACEHOLDER = True
+
+
+def iv_cell(row, model):
+    value = row["Deribit"] if model == "Deribit" else row[model]["Mark"]
+    if value is None:
+        return "—"
+    mark = f"{value:.2f}%"
+    if model == "Deribit":
+        return mark
+    delta = row[model]["Residual"]
+    if IV_PLACEHOLDER or delta is None:
+        return f"{mark} (—)"
+    color = "#52dec2" if delta > 0 else "#ff91a1" if delta < 0 else "#9fb1c9"
+    return f'{mark} <span style="color:{color}">({delta:+.2f})</span>'
+
+
+def iv_panel(strike, rows):
+    detail = "Model IVs are placeholders" if IV_PLACEHOLDER else "Δ vs Deribit in vol pts"
+    st.html(f'<div class="section">Implied volatility <span class="detail">{detail}</span></div>')
+    html = f'<table class="model"><tr><th>K = {strike:,.0f}</th><th>Call</th><th>Put</th></tr>'
+    for model, label in (("Deribit", "Deribit"), ("BS", "Black-Scholes"), ("B76", "Black-76")):
+        values = "".join(f"<td>{iv_cell(rows[strike, side], model)}</td>" for side in ("call", "put"))
+        html += f"<tr><td>{label}</td>{values}</tr>"
+    st.html(html + "</table>")
+
+
+def add_iv_traces(fig, strikes, rows, model, label, band=False):
+    for side, color in (("call", "#92b9ff"), ("put", "#edb2ff")):
+        values = [rows[k, side][model] for k in strikes]
+        if band:
+            for edge in ("Bid", "Ask"):
+                fig.add_scatter(
+                    x=strikes, y=[v[edge] if v["Mid"] is not None else None for v in values],
+                    name=f"{model} {side} {edge.lower()}", mode="lines",
+                    line=dict(color=color, width=1), showlegend=False,
+                    fill="tonexty" if edge == "Ask" else None, fillcolor="rgba(160,175,210,0.13)",
+                )
+        fig.add_scatter(
+            x=strikes, y=[v[label] for v in values], name=f"{model} {side}",
+            mode="lines+markers", line=dict(color=color, dash="dash"),
+            marker=dict(symbol="circle-open" if side == "call" else "x", size=8),
+            hovertemplate="%{y:.2f}",
+        )
+
+
+def smile(strikes, book, atm, expiry, rows):
+    model = st.selectbox("IV overlay (placeholder)", ["Off", "BS", "B76"], key="iv_overlay")
     fig = go.Figure()
     for side, color, symbol, dash in [
         ("call", "#52dec2", "circle", "solid"),
@@ -354,6 +382,9 @@ def smile(strikes, book, atm, expiry):
             marker=dict(symbol=symbol, size=6 if side == "call" else 10),
             hovertemplate="%{y:.2f}%",
         )
+    if model != "Off":
+        st.caption("Model IV, bid–ask bands and residuals are zero placeholders. Overlapping lines are expected.")
+        add_iv_traces(fig, strikes, rows, model, "Mark", band=True)
     fig.add_vline(x=atm, line_color="#f4b75d", line_width=1, line_dash="dash")
     fig.update_layout(
         height=300,
@@ -364,14 +395,23 @@ def smile(strikes, book, atm, expiry):
         font=dict(color="#adbed3", size=12),
         legend=dict(orientation="h", y=1.17),
         xaxis=dict(title="Strike (USD)", tickformat=",.0f", gridcolor="#1e2b3e", nticks=6),
-        yaxis=dict(title="Mark IV", ticksuffix="%", gridcolor="#243146"),
+        yaxis=dict(title="IV", ticksuffix="%", gridcolor="#243146"),
         hoverlabel=dict(bgcolor="#152033"),
-        uirevision=f"{expiry}-{strikes[0]}-{strikes[-1]}",
+        uirevision=f"{model}-{expiry}-{strikes[0]}-{strikes[-1]}",
     )
     st.plotly_chart(fig, theme=None, key="smile", config={"displayModeBar": False})
 
+    if model != "Off":
+        st.html('<div class="section">Mark IV residuals <span class="detail">Placeholder · model minus Deribit</span></div>')
+        residual = go.Figure(layout=fig.layout)
+        add_iv_traces(residual, strikes, rows, model, "Residual")
+        residual.update_layout(height=245)
+        residual.update_yaxes(title="Vol points", ticksuffix="", zeroline=True,
+                              zerolinecolor="#adbed3", rangemode="tozero")
+        st.plotly_chart(residual, theme=None, key="iv_residual", config={"displayModeBar": False})
 
-def quote_panel(strikes, atm, book, forward, years, expiry):
+
+def quote_panel(strikes, atm, book, spot, forward, years, expiry):
     st.html('<div class="section">Model quotes <span class="detail">BTC per contract</span></div>')
     left, right = st.columns(2)
     chosen = left.selectbox(
@@ -384,16 +424,23 @@ def quote_panel(strikes, atm, book, forward, years, expiry):
     vol = right.number_input("Annual volatility (%)", 0.01, 500.0, 60.0, 1.0) / 100
     marks = tuple(book.get((strike, side), {}).get("mark_price") for side in ("call", "put"))
     rows = {"Deribit mark": marks}
-    if forward and forward > 0 and years > 0:
-        for name, price in MODELS.items():
-            rows[name] = price(forward, strike, years, vol)
+    if years > 0:
+        if forward and forward > 0:
+            rows["Black 76"] = black76(forward, strike, years, vol)
+            rows["Bachelier"] = bachelier(forward, strike, years, vol)
+
+        if spot and spot > 0:
+            rows["Black-Scholes"] = blackscholes(spot, strike, years, vol)
+        if forward and forward > 0:
+            rows["Heston (placeholder)"] = heston(forward, strike, years, HESTON_PARAMS)
     html = f'<table class="model"><tr><th>K = {strike:,.0f}</th><th>Call</th><th>Put</th></tr>'
     for name, (call, put) in rows.items():
         html += f"<tr><td>{escape(name)}</td><td>{fmt(call, 6)}</td><td>{fmt(put, 6)}</td></tr>"
     st.html(html + "</table>")
     st.caption(
-        "Indicative values using the expiry forward. Bachelier uses forward × volatility as annual USD volatility. No orders are sent."
+        "Black-Scholes uses spot. Black-76 and Bachelier use the forward. Heston zeros are placeholders. No orders are sent."
     )
+    return strike
 
 
 # %% App
@@ -534,14 +581,19 @@ def main():
             f"{len(visible)} of {len(strikes)} strikes · Gold marks the nearest strike to the index. "
             "Premiums, 24h volume and open interest (OI) in BTC. Scroll sideways for more columns."
         )
+        years = remaining / (365 * 86400)
+        rows = calculate_chain_iv(book, visible, index, forward, years)
         chart_col, price_col = st.columns([1.55, 1], gap="large")
         with chart_col:
             st.html(
                 '<div class="section">Volatility smile <span class="detail">Dashed vertical line · ATM</span></div>'
             )
-            smile(visible, book, atm, expiry)
+            smile(visible, book, atm, expiry, rows)
         with price_col:
-            quote_panel(strikes, atm, book, forward, remaining / (365 * 86400), expiry)
+            selected = quote_panel(strikes, atm, book, index, forward, years, expiry)
+            if selected not in visible:
+                rows.update(calculate_chain_iv(book, [selected], index, forward, years))
+            iv_panel(selected, rows)
 
     render()
 
