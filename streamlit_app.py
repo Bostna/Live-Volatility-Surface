@@ -178,6 +178,11 @@ def record(expiry, contracts, quotes):
 # %% Models
 normal = NormalDist()
 
+def blackscholes(s, k, years, vol):
+    width = vol * math.sqrt(years)
+    d1 = math.log(s / k) / width + width / 2
+    d2 = d1 - width
+    return (normal.cdf(d1) - k / s * normal.cdf(d2), k / s * normal.cdf(-d2) - normal.cdf(-d1))
 
 def black76(f, k, years, vol):
     width = vol * math.sqrt(years)
@@ -194,7 +199,7 @@ def bachelier(f, k, years, vol):
 
 
 # Add a model here. Each callable returns (call BTC, put BTC) for one BTC of notional.
-MODELS = {"Black 76": black76, "Bachelier": bachelier}
+MODELS = {"Black 76": black76, "Bachelier": bachelier, "Black-Scholes": blackscholes}
 
 
 # %% Theme
